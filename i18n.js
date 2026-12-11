@@ -1,0 +1,43 @@
+/* UI text. Croatian when the device language is Croatian, English otherwise. */
+(function (global) {
+  "use strict";
+
+  const STRINGS = {
+    hr: {
+      level: "Razina",
+      undo: "Vrati",
+      clear: "Očisti",
+      solved: "Riješeno!",
+      next: "Sljedeća razina",
+      rulesTitle: "Kako se igra",
+      rules:
+        "Postavi Ferrina lica tako da svaki red, stupac i obojeno područje ima točno jedno. " +
+        "Dva lica se ne smiju dodirivati, ni ukoso.",
+      controls: "Dodir stavlja X, drugi dodir lice, treći briše. Povlačenjem prsta stavljaš X na više polja.",
+      ok: "Idemo",
+    },
+    en: {
+      level: "Level",
+      undo: "Undo",
+      clear: "Clear",
+      solved: "Solved!",
+      next: "Next level",
+      rulesTitle: "How to play",
+      rules:
+        "Place Ferro's faces so every row, column and colored area has exactly one. " +
+        "Two faces may not touch, not even diagonally.",
+      controls: "Tap once for X, twice for a face, three times to clear. Drag to mark several cells with X.",
+      ok: "Let's go",
+    },
+  };
+
+  const langs = (global.navigator && (navigator.languages || [navigator.language])) || [];
+  const lang = langs.some((l) => /^hr\b/i.test(l || "")) ? "hr" : "en";
+
+  global.FDText = {
+    lang: lang,
+    t: function (key) {
+      return STRINGS[lang][key];
+    },
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);

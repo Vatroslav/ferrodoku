@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Ferrodoku</title>
+    <meta name="theme-color" content="#1c2230" />
+    <meta name="description" content="Logic puzzle with Ferro's face. No ads, works offline." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="topbar">
+        <span id="level-title"></span>
+        <span id="version"></span>
+        <span class="spacer"></span>
+      </header>
+
+      <main id="stage">
+        <div id="board" role="grid"></div>
+      </main>
+
+      <footer id="controls">
+        <button id="undo-btn" class="btn" type="button"></button>
+        <button id="clear-btn" class="btn" type="button"></button>
+      </footer>
+
+      <div id="win" class="overlay hidden">
+        <div class="panel">
+          <h2 id="win-title"></h2>
+          <button id="next-btn" class="btn primary" type="button"></button>
+        </div>
+      </div>
+
+      <div id="rules" class="overlay hidden">
+        <div class="panel">
+          <h2 id="rules-title"></h2>
+          <p id="rules-text"></p>
+          <p id="rules-controls"></p>
+          <button id="rules-ok" class="btn primary" type="button"></button>
+        </div>
+      </div>
+    </div>
+
+    <script src="i18n.js"></script>
+    <script src="game.js"></script>
+    <script src="levels.js"></script>
+    <script src="app.js"></script>
+    <script>
+      // Dev console (dev.js) loads only on a local server, never on the published site.
+      // scripts/check-release.js fails if dev.js is loaded any other way.
+      if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+        const dev = document.createElement("script");
+        dev.src = "dev.js";
+        document.body.appendChild(dev);
+      }
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        navigator.serviceWorker.register("sw.js");
+      }
+    </script>
+  </body>
+</html>
