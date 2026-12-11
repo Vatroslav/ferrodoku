@@ -21,7 +21,12 @@
       <header id="topbar">
         <span id="level-title"></span>
         <span id="version"></span>
-        <button id="help-btn" class="icon-btn" type="button">?</button>
+        <span class="top-actions">
+          <button id="help-btn" class="icon-btn" type="button">?</button>
+          <button id="menu-btn" class="icon-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" /></svg>
+          </button>
+        </span>
       </header>
 
       <main id="stage">
@@ -49,6 +54,23 @@
           <p id="rules-controls"></p>
           <button id="rules-ok" class="btn primary" type="button"></button>
         </div>
+      </div>
+
+      <!-- main menu: covers the game, opens at start and from the menu button -->
+      <div id="menu" hidden>
+        <div class="menu-card" id="menu-main">
+          <img id="menu-face" class="menu-face" alt="" draggable="false" />
+          <div class="menu-title">Ferrodoku</div>
+          <div class="menu-level" id="menu-level"></div>
+          <button id="play-btn" class="btn primary wide" type="button"></button>
+          <button id="levels-btn" class="btn wide" type="button"></button>
+        </div>
+        <div class="menu-card" id="menu-levels" hidden>
+          <div class="menu-head" id="levels-head"></div>
+          <div id="level-grid" class="level-grid"></div>
+          <button id="levels-back" class="btn wide" type="button"></button>
+        </div>
+        <div id="menu-version" class="menu-version"></div>
       </div>
     </div>
 

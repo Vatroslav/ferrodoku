@@ -27,9 +27,15 @@
     rules: document.getElementById("rules"),
     rulesOk: document.getElementById("rules-ok"),
     help: document.getElementById("help-btn"),
+    menuBtn: document.getElementById("menu-btn"),
+    menu: document.getElementById("menu"),
+    menuMain: document.getElementById("menu-main"),
+    menuLevels: document.getElementById("menu-levels"),
+    levelGrid: document.getElementById("level-grid"),
   };
 
   let level = 1;
+  let top = 1; // highest unlocked level: every level below it is solved
   let puzzle = null; // { level, size, regions, solution, unique }
   let marks = null; // Uint8Array, one entry per cell
   let history = []; // undo stack: each entry is a list of [cell, previous mark]
@@ -53,6 +59,7 @@
         JSON.stringify({
           v: FDLevels.LEVELS_VERSION,
           level: level,
+          top: top,
           marks: Array.from(marks),
           history: history,
         })
@@ -186,6 +193,10 @@
 
   function win(instant) {
     solved = true;
+    if (level + 1 > top) {
+      top = level + 1;
+      save();
+    }
     refresh();
     el.board.classList.add("solved");
     setTimeout(() => el.win.classList.remove("hidden"), instant ? 0 : 450);
@@ -311,6 +322,100 @@
     } catch (e) {}
   });
 
+  /* ---------- main menu and level overview (after water-sort, without ratings) ---------- */
+
+  function showCard(card) {
+    el.menuMain.hidden = card !== el.menuMain;
+    el.menuLevels.hidden = card !== el.menuLevels;
+    if (card !== el.menuMain) guard();
+  }
+
+  function openMenu() {
+    el.rules.classList.add("hidden");
+    document.getElementById("menu-level").textContent = T("level") + " " + level;
+    showCard(el.menuMain);
+    el.menu.hidden = false;
+    unguard();
+  }
+
+  /* Every unlocked level: solved ones (below `top`) get a rim, the current one is filled. */
+  function openLevels() {
+    el.levelGrid.innerHTML = "";
+    let current = null;
+    for (let n = 1; n <= top; n++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "lvl";
+      b.dataset.n = n;
+      b.textContent = n;
+      if (n < top) b.classList.add("solved");
+      if (n === level) {
+        b.classList.add("current");
+        current = b;
+      }
+      el.levelGrid.appendChild(b);
+    }
+    showCard(el.menuLevels);
+    if (current) current.scrollIntoView({ block: "center" });
+  }
+
+  function play() {
+    el.menu.hidden = true;
+    guard();
+    layout();
+    if (!readJSON(RULES_KEY)) showRules();
+  }
+
+  function backToMain() {
+    showCard(el.menuMain);
+    unguard();
+  }
+
+  el.levelGrid.addEventListener("click", (e) => {
+    const b = e.target.closest ? e.target.closest(".lvl") : null;
+    if (!b) return;
+    const n = +b.dataset.n;
+    // the current level goes on where it stopped, any other starts fresh
+    if (n !== level) startLevel(n);
+    play();
+  });
+  el.menuBtn.addEventListener("click", openMenu);
+  document.getElementById("play-btn").addEventListener("click", play);
+  document.getElementById("levels-btn").addEventListener("click", openLevels);
+  document.getElementById("levels-back").addEventListener("click", backToMain);
+
+  /* Android back button: outside the main menu (in the game or the level overview) one extra
+     history entry stands, so Back returns to the main menu instead of closing the app; on the
+     main menu Back closes it as usual. Same as water-sort. */
+  const nav = window.history; // the browser history (`history` here is the undo stack)
+  let popping = false; // history.back() called by the code, not by the key
+
+  function onMainMenu() {
+    return !el.menu.hidden && !el.menuMain.hidden;
+  }
+
+  function guard() {
+    if (!popping && !(nav.state && nav.state.fd)) nav.pushState({ fd: 1 }, "");
+  }
+
+  function unguard() {
+    if (!popping && nav.state && nav.state.fd) {
+      popping = true;
+      nav.back();
+    }
+  }
+
+  window.addEventListener("popstate", () => {
+    if (popping) {
+      popping = false;
+      // left the main menu in the meantime - the entry has to come back
+      if (!onMainMenu()) nav.pushState({ fd: 1 }, "");
+      return;
+    }
+    if (el.menu.hidden) openMenu();
+    else if (el.menuMain.hidden) showCard(el.menuMain);
+  });
+
   /* ---------- start ---------- */
 
   document.documentElement.lang = FDText.lang;
@@ -325,11 +430,21 @@
   el.rulesOk.textContent = T("ok");
   el.help.setAttribute("aria-label", T("help"));
   el.help.title = T("help");
+  el.menuBtn.setAttribute("aria-label", T("menu"));
+  el.menuBtn.title = T("menu");
+  document.getElementById("menu-face").src = self.FD_ICON_PIECE || PIECES[0];
+  document.getElementById("play-btn").textContent = T("play");
+  document.getElementById("levels-btn").textContent = T("levels");
+  document.getElementById("levels-head").textContent = T("levels");
+  document.getElementById("levels-back").textContent = T("back");
   buildRulesDemo();
 
   fetch("package.json", { cache: "no-cache" })
     .then((r) => r.json())
-    .then((p) => (el.version.textContent = "v" + p.version))
+    .then((p) => {
+      el.version.textContent = "v" + p.version;
+      document.getElementById("menu-version").textContent = "v" + p.version;
+    })
     .catch(() => {});
 
   window.addEventListener("resize", layout);
@@ -337,8 +452,10 @@
   // a save made before the levels last changed (other LEVELS_VERSION) starts over at level 1
   const stored = readJSON(SAVE_KEY);
   const saved = stored && stored.v === FDLevels.LEVELS_VERSION ? stored : null;
-  startLevel(saved && saved.level >= 1 ? saved.level : 1, saved);
-  if (!readJSON(RULES_KEY)) showRules();
+  const startAt = saved && saved.level >= 1 ? saved.level : 1;
+  top = saved ? Math.max(saved.top || 1, startAt) : 1; // saves before the menu carry no `top`
+  startLevel(startAt, saved);
+  openMenu(); // the rules come with the first "Play"
 
   /* Hooks for the dev console (dev.js, local server only). Read-only access plus the same
      entry point the game itself uses. */
