@@ -58,3 +58,5 @@ self.FD_PIECES = [
   "img/ferro/55.webp",
   "img/ferro/56.webp",
 ];
+/* the piece cut from the same crop as the app icon (shown on the rules screen) */
+self.FD_ICON_PIECE = "img/ferro/05.webp";

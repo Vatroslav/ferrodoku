@@ -26,6 +26,7 @@
     next: document.getElementById("next-btn"),
     rules: document.getElementById("rules"),
     rulesOk: document.getElementById("rules-ok"),
+    help: document.getElementById("help-btn"),
   };
 
   let level = 1;
@@ -275,11 +276,29 @@
   el.clear.addEventListener("click", clearBoard);
   el.next.addEventListener("click", () => startLevel(level + 1));
 
-  /* ---------- rules on first start ---------- */
+  /* ---------- rules: on first start and from the "?" button ---------- */
+
+  /* 3x3 picture of the touching rule: a Ferro in the middle, the 8 cells around it ruled out */
+  function buildRulesDemo() {
+    const demo = document.getElementById("rules-demo");
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement("div");
+      cell.className = "demo-cell";
+      cell.style.background = FDLevels.PALETTE[0];
+      if (i === 4) {
+        cell.innerHTML = '<span class="piece"><img alt="" draggable="false"></span>';
+        cell.querySelector("img").src = self.FD_ICON_PIECE || PIECES[0];
+      } else {
+        cell.innerHTML = '<span class="cross">' + CROSS_SVG + "</span>";
+      }
+      demo.appendChild(cell);
+    }
+  }
 
   function showRules() {
     el.rules.classList.remove("hidden");
   }
+  el.help.addEventListener("click", showRules);
   el.rulesOk.addEventListener("click", () => {
     el.rules.classList.add("hidden");
     try {
@@ -296,8 +315,12 @@
   document.getElementById("win-title").textContent = T("solved");
   document.getElementById("rules-title").textContent = T("rulesTitle");
   document.getElementById("rules-text").textContent = T("rules");
+  document.getElementById("rules-touch").textContent = T("touch");
   document.getElementById("rules-controls").textContent = T("controls");
   el.rulesOk.textContent = T("ok");
+  el.help.setAttribute("aria-label", T("help"));
+  el.help.title = T("help");
+  buildRulesDemo();
 
   fetch("package.json", { cache: "no-cache" })
     .then((r) => r.json())

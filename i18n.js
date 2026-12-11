@@ -10,9 +10,9 @@
       solved: "Riješeno!",
       next: "Sljedeća razina",
       rulesTitle: "Kako se igra",
-      rules:
-        "Postavi Ferrina lica tako da svaki red, stupac i obojeno područje ima točno jedno. " +
-        "Dva lica se ne smiju dodirivati, ni ukoso.",
+      rules: "Postavi Ferrina lica tako da svaki red, stupac i obojeno područje ima točno jedno.",
+      touch: "Dva lica se ne smiju dodirivati, ni ukoso. U polja oko lica ne ide drugo lice.",
+      help: "Pravila",
       controls: "Dodir stavlja X, drugi dodir lice, treći briše. Povlačenjem prsta stavljaš X na više polja.",
       ok: "Idemo",
     },
@@ -23,9 +23,9 @@
       solved: "Solved!",
       next: "Next level",
       rulesTitle: "How to play",
-      rules:
-        "Place Ferro's faces so every row, column and colored area has exactly one. " +
-        "Two faces may not touch, not even diagonally.",
+      rules: "Place Ferro's faces so every row, column and colored area has exactly one.",
+      touch: "Two faces may not touch, not even diagonally. No other face goes in the cells around a face.",
+      help: "Rules",
       controls: "Tap once for X, twice for a face, three times to clear. Drag to mark several cells with X.",
       ok: "Let's go",
     },
