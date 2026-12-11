@@ -40,7 +40,8 @@
        16-19   tier 3   confined regions/lines
        21-29   tier 4   one-step lookahead
        20, 30, 40, ... a breather: tier 2 at most (Vatra, 11.12.2026.)
-       the rest        any unique puzzle (normal generator, not graded)
+       the rest        tier 5 at most: solvable with the listed moves, no guessing (Vatra,
+                       11.12.2026.)
      `forced` = makeForced reshapes the regions until moves up to that tier solve it;
      `atMost` = tier is a ceiling, not an exact target. */
   function levelPlan(level) {
@@ -49,7 +50,7 @@
     if (level <= 15) return { tier: 2, forced: 2 };
     if (level <= 19) return { tier: 3 };
     if (level <= 29) return { tier: 4 };
-    return {};
+    return { tier: MAX_TIER, atMost: true };
   }
 
   function levelConfig(level) {

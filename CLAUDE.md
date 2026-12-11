@@ -63,8 +63,9 @@ here, the model repo is `~/github/water-sort`.
   one-cell region; every Ferro placed then leaves another region down to one cell.
 - **Difficulty ramp (Vatra, 11.12.2026.):** no jump after level 10. Each level has a target tier
   (the hardest move it needs, see Generator): 1-10 tier 1, 11-15 tier 2, 16-19 tier 3, 21-29
-  tier 4, from 31 on not graded. **Every level ending in 0 (20, 30, 40...) is a breather**,
-  tier 2 at most (Vatra's request). Table in `levelPlan` (`levels.js`).
+  tier 4, from 31 on tier 5 at most, so no level needs guessing. **Every level ending in 0
+  (20, 30, 40...) is a breather**, tier 2 at most. Both at Vatra's request. Table in `levelPlan`
+  (`levels.js`).
 
 ## Generator
 
@@ -94,9 +95,11 @@ here, the model repo is `~/github/water-sort`.
   unfinished regions; a solve made of forced moves only also proves the solution unique. On an
   empty board no tier 1-2 move exists without a one-cell region, so these levels start with one
   (sometimes 2-3) - the same way in as the easy levels.
-- Ungraded levels take the same RNG path as before, so adding the ramp changed only levels 1-29
-  (minus 18 and 25, whose first try already fit) and every level ending in 0 (checked against a
-  snapshot of levels 1-200: 45 changed).
+- `makeGraded` takes the same RNG path as the plain generator, so a level whose first unique try
+  already fits its tier stays the same puzzle. Adding the ramp changed levels 1-29 (minus 18 and
+  25) and every level ending in 0 (45 of 1-200); the tier 5 cap from level 31 then changed only
+  the levels that had needed more (37 of 1-400, e.g. 45, 57, 67). Both checked against the
+  previous version of every level.
 - Rules: every region connected, exactly one solution; outside easy and tier 2 levels at least 2
   cells per region (a one-cell region is a free Ferro). After 200 failed attempts the last one is
   used as is (still solvable, the win check only looks at the rules), so the UI never blocks;
@@ -104,10 +107,10 @@ here, the model repo is `~/github/water-sort`.
 - `solve` returns an array of solutions (empty = proven unsolvable) or `undefined` (node limit
   hit). `solveBySingles` = `logicSolve` with tier 1 only (the beginner's move); returns the
   placement order or `null` when stuck - the base for hints.
-- Measured 11.12.2026. (`node scripts/check-levels.js 1 400`): 0 broken, 0 with more than one
-  solution, every planned tier hit; `logicSolve` always lands on the intended solution. Tiers of
-  the 153 ungraded levels in 31-200: tier 3: 16, tier 4: 52, tier 5: 69, more than 5: 16. Time per level
-  avg 1 ms (6x6) to 39 ms (11x11), worst 258 ms (11x11).
+- Measured 11.12.2026. (`node scripts/check-levels.js 1 1000`): 0 broken, 0 with more than one
+  solution, every planned tier hit; `logicSolve` always lands on the intended solution. Before
+  the cap, 16 of the 153 levels in 31-200 not ending in 0 needed more than tier 5. Time per
+  level avg 1 ms (6x6) to 43 ms (11x11), worst 352 ms (11x11).
 
 ## Palette
 
