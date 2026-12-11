@@ -76,8 +76,11 @@ here, the model repo is `~/github/water-sort`.
 ## Generator
 
 - Level N is seeded with N (`mulberry32(level * 2654435761 + 12345)`), so level N is always the
-  same puzzle. **Changing the generator, the solver or `levelConfig` changes every level and
-  breaks saved progress - tell Vatra.**
+  same puzzle. **Changing the generator, the solver or `levelConfig` changes levels: bump
+  `LEVELS_VERSION` (`levels.js`) in the same release and tell Vatra.** A save carries the
+  version it was made with (`v` in `fd:save`); a save from another version starts over at
+  level 1 with an empty board. Added 11.12.2026. (v0.9.0) because Vatra's phone kept playing
+  the old levels from his save; saves before that carry no `v`, so that release reset everyone.
 - Steps: random valid Ferro placement -> regions grown from each Ferro (region picked first, then
   a random edge cell, which keeps sizes from running away) -> `makeUnique`: while a second solution
   exists, hand one of its Ferro cells (plus the shortest strip to the region edge) to a

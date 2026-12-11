@@ -34,6 +34,11 @@
      solveBySingles). */
   const EASY_LEVELS = 10;
 
+  /* Bump whenever a change to the generator, the solver or the board sizes changes any level:
+     a saved game from another version starts over at level 1 (app.js), so nobody keeps playing
+     marks left from a puzzle that is gone. Saves before v0.9.0 carry no version. */
+  const LEVELS_VERSION = 2;
+
   /* Difficulty per level, as the tier of the hardest move needed (see logicSolve):
        1-10    tier 1   region singles only (growChain)
        11-15   tier 2   a row or column single is needed too
@@ -615,6 +620,7 @@
 
   global.FDLevels = {
     PALETTE: PALETTE,
+    LEVELS_VERSION: LEVELS_VERSION,
     levelConfig: levelConfig,
     fitsPlan: fitsPlan,
     makeLevel: makeLevel,

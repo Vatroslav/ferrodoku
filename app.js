@@ -50,7 +50,12 @@
     try {
       localStorage.setItem(
         SAVE_KEY,
-        JSON.stringify({ level: level, marks: Array.from(marks), history: history })
+        JSON.stringify({
+          v: FDLevels.LEVELS_VERSION,
+          level: level,
+          marks: Array.from(marks),
+          history: history,
+        })
       );
     } catch (e) {
       // storage full or blocked - the game keeps going without saving
@@ -329,7 +334,9 @@
 
   window.addEventListener("resize", layout);
 
-  const saved = readJSON(SAVE_KEY);
+  // a save made before the levels last changed (other LEVELS_VERSION) starts over at level 1
+  const stored = readJSON(SAVE_KEY);
+  const saved = stored && stored.v === FDLevels.LEVELS_VERSION ? stored : null;
   startLevel(saved && saved.level >= 1 ? saved.level : 1, saved);
   if (!readJSON(RULES_KEY)) showRules();
 
