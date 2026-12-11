@@ -60,9 +60,10 @@ here, the model repo is `~/github/water-sort`.
   The touching rule has its own line and a 3x3 picture under it (the icon's Ferro in the middle,
   red X on the 8 cells around): on level 2 Vatra missed that faces may not touch diagonally,
   and the easy levels' clear move only shows once that rule is counted (11.12.2026.).
-- Board size per level: ramp 4x4 (levels 1-2), 5x5 (3-5), 7x7 (6-10), 8x8, 9x9 (16-20), then a
-  cycle of 8-11. The small start is Vatra's (11.12.2026., after Meowdoku's 4x4 level 1); levels
-  1-5 were 6x6 before, nothing else changed.
+- Board size per level: ramp 4x4 (levels 1-2), 5x5 (3-5), 6x6 (6-8), 7x7 (9-10), 8x8 (11-15),
+  9x9 (16-20), then a cycle of 8-11. The board never grows by more than one size from one level
+  to the next (checked for levels 1-1000). The small start is Vatra's (11.12.2026., after
+  Meowdoku's 4x4 level 1); levels 1-5 were 6x6 and 6-8 were 7x7 before, nothing else changed.
 - **Easy start (Vatra, 11.12.2026.):** levels 1-10 (`EASY_LEVELS`) always have at least one clear
   move - a region ("polje" in Vatra's words) with only one cell left. The first move is a
   one-cell region; every Ferro placed then leaves another region down to one cell.
