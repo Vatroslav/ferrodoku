@@ -121,6 +121,12 @@ then open `http://localhost:8124`. From a personal-os session the Browser pane p
 
 ## Deploy
 
-GitHub Pages from `main`, root - **not enabled yet**. Once enabled, every push to `main` is live
-at `https://vatroslav.github.io/ferrodoku/` before Vatra has played it. Bump `package.json`
-version with each release; the version is shown at the top of the screen.
+GitHub Pages from `main`, root (enabled 11.12.2026.): every push to `main` is live at
+`https://vatroslav.github.io/ferrodoku/` before Vatra has played it. Bump `package.json` version
+with each release; the version is shown at the top of the screen.
+
+Install on the phone: open the link in Chrome, menu (⋮) -> **Add to Home screen**.
+
+The game is listed in `~/github/game-development` (README, `igre-i-ideje-za-igre.md` and
+`igre-i-ideje-za-igre/ferrodoku.md`). Findings from play and their outcome go to "Feedback i
+bugovi" on that page (in Croatian - that repo is private and Croatian).

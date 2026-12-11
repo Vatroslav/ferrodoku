@@ -4,6 +4,9 @@ A crown grid logic puzzle where every piece is Ferro's face.
 
 **No ads, no accounts, no internet needed.** Installs on a phone as an app and works offline.
 
+**Play:** https://vatroslav.github.io/ferrodoku/ - on a phone, open it in Chrome, then menu (⋮)
+→ **Add to Home screen**.
+
 ## Rules
 
 - Place one Ferro in every row, every column and every colored area.
