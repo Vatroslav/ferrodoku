@@ -27,7 +27,7 @@
   const MIN_REGION = 2;
 
   /* Board size per level: a ramp, then a repeating cycle. */
-  const RAMP = [6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9];
+  const RAMP = [4, 4, 5, 5, 5, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9];
   const CYCLE = [8, 9, 10, 9, 10, 11, 9, 10];
 
   /* Levels 1..EASY_LEVELS always have a clear move: a region with only one cell left (see

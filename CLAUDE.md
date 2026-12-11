@@ -60,7 +60,9 @@ here, the model repo is `~/github/water-sort`.
   The touching rule has its own line and a 3x3 picture under it (the icon's Ferro in the middle,
   red X on the 8 cells around): on level 2 Vatra missed that faces may not touch diagonally,
   and the easy levels' clear move only shows once that rule is counted (11.12.2026.).
-- Board size per level: ramp 6x6 (levels 1-5), 7x7, 8x8, 9x9 (16-20), then a cycle of 8-11.
+- Board size per level: ramp 4x4 (levels 1-2), 5x5 (3-5), 7x7 (6-10), 8x8, 9x9 (16-20), then a
+  cycle of 8-11. The small start is Vatra's (11.12.2026., after Meowdoku's 4x4 level 1); levels
+  1-5 were 6x6 before, nothing else changed.
 - **Easy start (Vatra, 11.12.2026.):** levels 1-10 (`EASY_LEVELS`) always have at least one clear
   move - a region ("polje" in Vatra's words) with only one cell left. The first move is a
   one-cell region; every Ferro placed then leaves another region down to one cell.
@@ -113,7 +115,7 @@ here, the model repo is `~/github/water-sort`.
 - Measured 11.12.2026. (`node scripts/check-levels.js 1 1000`): 0 broken, 0 with more than one
   solution, every planned tier hit; `logicSolve` always lands on the intended solution. Before
   the cap, 16 of the 153 levels in 31-200 not ending in 0 needed more than tier 5. Time per
-  level avg 1 ms (6x6) to 43 ms (11x11), worst 352 ms (11x11).
+  level avg 0.3 ms (4x4) to 43 ms (11x11), worst 352 ms (11x11).
 
 ## Palette
 
