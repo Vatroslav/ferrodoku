@@ -17,6 +17,8 @@ const ASSETS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-512-maskable.png",
+  "./icons/favicon-32.png",
+  "./favicon.ico",
   ...self.FD_PIECES.map((p) => "./" + p),
 ];
 

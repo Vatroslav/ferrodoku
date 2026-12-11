@@ -1,4 +1,5 @@
-"""Generates the PWA icons (192, 512, 512-maskable): Ferro's face over a 2x2 piece of board.
+"""Generates the PWA icons (192, 512, 512-maskable): Ferro's face over a 2x2 piece of board,
+and the favicon (favicon.ico in the repo root, icons/favicon-32.png): the round face alone.
 
 The face is img/icon-face.jpg, cut from Vatra's photo by scripts/make-pieces.py (the crop
 marked "icon" in photos/crops.json). Only cropping, scaling and a round mask - no generated
@@ -15,6 +16,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 FACE = ROOT / "img" / "icon-face.jpg"
 BG = (28, 34, 48)
+ACCENT = (240, 180, 90)  # --accent in style.css
 TILES = ["#f89660", "#a8f8ff", "#c3fd88", "#fdb9fd"]  # first board colors from levels.js
 SS = 4  # supersampling
 
@@ -59,10 +61,27 @@ def make_icon(size, content_scale, face):
     return img.resize((size, size), Image.LANCZOS)
 
 
+def make_favicon(face):
+    """Browser tab icon: only the round face with an amber rim (the board would be mush at
+    16-32 px). The rim keeps it visible on light and dark tab bars."""
+    s = 256
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    ImageDraw.Draw(img).ellipse([0, 0, s - 1, s - 1], fill=ACCENT)
+    rim = int(s * 0.07)
+    diam = s - 2 * rim
+    round_mask = Image.new("L", (diam, diam), 0)
+    ImageDraw.Draw(round_mask).ellipse([0, 0, diam - 1, diam - 1], fill=255)
+    img.paste(face.resize((diam, diam), Image.LANCZOS), (rim, rim), round_mask)
+    return img
+
+
 if __name__ == "__main__":
     face = Image.open(FACE).convert("RGB")
     out = ROOT / "icons"
     make_icon(192, 1.0, face).save(out / "icon-192.png")
     make_icon(512, 1.0, face).save(out / "icon-512.png")
     make_icon(512, 0.72, face).save(out / "icon-512-maskable.png")
-    print("icons saved to icons/")
+    fav = make_favicon(face)
+    fav.save(ROOT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    fav.resize((32, 32), Image.LANCZOS).save(out / "favicon-32.png")
+    print("icons saved to icons/, favicon.ico to the repo root")

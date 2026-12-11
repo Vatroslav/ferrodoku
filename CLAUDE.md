@@ -43,7 +43,7 @@ here, the model repo is `~/github/water-sort`.
 | `scripts/check-release.js` | no dev tool may reach the published site |
 | `scripts/palette-optimize.py` | one-off palette optimizer, result pasted into `levels.js` |
 | `scripts/make-pieces.py` | cuts the pieces from `photos/` by `photos/crops.json` (PC only, photos are local) |
-| `scripts/make-icons.py` | PWA icons: Ferro's face over a 2x2 piece of board |
+| `scripts/make-icons.py` | PWA icons: Ferro's face over a 2x2 piece of board; favicon (`favicon.ico` in the root, `icons/favicon-32.png`): the round face alone with an amber rim |
 
 ## Mechanics (decided 11.12.2026.)
 
