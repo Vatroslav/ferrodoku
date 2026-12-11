@@ -126,10 +126,18 @@ body {
   opacity: 0.75;
 }
 
-.piece svg {
-  width: 72%;
-  height: 72%;
-  fill: var(--mark);
+/* Ferro photo, round, with a rim of the region color around it */
+.piece {
+  inset: 9%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--mark);
+}
+
+.piece img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .cell.is-cross .cross,
@@ -141,8 +149,9 @@ body {
   animation: pop 0.18s ease-out;
 }
 
-.cell.is-bad .piece svg {
-  fill: var(--bad);
+/* a photo cannot be recolored: a Ferro that breaks a rule gets a red ring */
+.cell.is-bad .piece {
+  box-shadow: 0 0 0 max(2px, calc(var(--cell) * 0.07)) var(--bad);
 }
 
 #board.solved .cell.is-ferro .piece {

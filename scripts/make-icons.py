@@ -1,16 +1,21 @@
-"""Generates the PWA icons (192, 512, 512-maskable). Placeholder: a paw on a 2x2 piece of
-board. To be replaced with Ferro's face once the photos are in.
+"""Generates the PWA icons (192, 512, 512-maskable): Ferro's face over a 2x2 piece of board.
+
+The face is img/icon-face.jpg, cut from Vatra's photo by scripts/make-pieces.py (the crop
+marked "icon" in photos/crops.json). Only cropping, scaling and a round mask - no generated
+pixels.
 
 Run (Git Bash, repo root ~/github/ferrodoku):
     python scripts/make-icons.py
 """
 
+from pathlib import Path
+
 from PIL import Image, ImageDraw
 
+ROOT = Path(__file__).resolve().parent.parent
+FACE = ROOT / "img" / "icon-face.jpg"
 BG = (28, 34, 48)
 TILES = ["#f89660", "#a8f8ff", "#c3fd88", "#fdb9fd"]  # first board colors from levels.js
-EDGE = (28, 34, 48)
-PAW = (38, 43, 56)
 SS = 4  # supersampling
 
 
@@ -19,15 +24,17 @@ def hex_rgb(h):
     return tuple(int(h[i : i + 2], 16) for i in (0, 2, 4))
 
 
-def make_icon(size, content_scale):
+def make_icon(size, content_scale, face):
     s = size * SS
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     mask = Image.new("L", (s, s), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, s - 1, s - 1], radius=int(s * 0.22), fill=255)
+    # a maskable icon is cut to shape by the phone, so it fills the whole square
+    radius = int(s * 0.22) if content_scale == 1.0 else 0
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, s - 1, s - 1], radius=radius, fill=255)
     img.paste(Image.new("RGBA", (s, s), BG + (255,)), (0, 0), mask)
 
     d = ImageDraw.Draw(img)
-    board = s * 0.70 * content_scale
+    board = s * 0.80 * content_scale
     x0 = (s - board) / 2
     y0 = (s - board) / 2
     half = board / 2
@@ -41,27 +48,21 @@ def make_icon(size, content_scale):
             fill=hex_rgb(color),
         )
 
-    # paw on the top-left tile, same shape as the placeholder piece in app.js (viewBox 100)
-    unit = half * 0.72 / 100
-    cx0 = x0 + half * 0.14
-    cy0 = y0 + half * 0.14
-
-    def ellipse(cx, cy, rx, ry):
-        d.ellipse(
-            [cx0 + (cx - rx) * unit, cy0 + (cy - ry) * unit, cx0 + (cx + rx) * unit, cy0 + (cy + ry) * unit],
-            fill=PAW,
-        )
-
-    ellipse(50, 66, 21, 17)
-    ellipse(25, 44, 9, 11)
-    ellipse(41, 28, 9, 11.5)
-    ellipse(59, 28, 9, 11.5)
-    ellipse(75, 44, 9, 11)
+    # the face, round, in the middle of the board with a dark rim like the board lines
+    rim = s * 0.018
+    diam = int(board * 0.84)
+    cx = cy = s / 2
+    d.ellipse([cx - diam / 2 - rim, cy - diam / 2 - rim, cx + diam / 2 + rim, cy + diam / 2 + rim], fill=BG)
+    round_mask = Image.new("L", (diam, diam), 0)
+    ImageDraw.Draw(round_mask).ellipse([0, 0, diam - 1, diam - 1], fill=255)
+    img.paste(face.resize((diam, diam), Image.LANCZOS), (int(cx - diam / 2), int(cy - diam / 2)), round_mask)
     return img.resize((size, size), Image.LANCZOS)
 
 
 if __name__ == "__main__":
-    make_icon(192, 1.0).save("icons/icon-192.png")
-    make_icon(512, 1.0).save("icons/icon-512.png")
-    make_icon(512, 0.72).save("icons/icon-512-maskable.png")
+    face = Image.open(FACE).convert("RGB")
+    out = ROOT / "icons"
+    make_icon(192, 1.0, face).save(out / "icon-192.png")
+    make_icon(512, 1.0, face).save(out / "icon-512.png")
+    make_icon(512, 0.72, face).save(out / "icon-512-maskable.png")
     print("icons saved to icons/")

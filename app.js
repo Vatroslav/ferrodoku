@@ -7,15 +7,8 @@
   const SAVE_KEY = "fd:save";
   const RULES_KEY = "fd:rules-seen";
 
-  /* Placeholder piece until Ferro's photos arrive. */
-  const PIECE_SVG =
-    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-    '<ellipse cx="50" cy="66" rx="21" ry="17"/>' +
-    '<ellipse cx="25" cy="44" rx="9" ry="11" transform="rotate(-20 25 44)"/>' +
-    '<ellipse cx="41" cy="28" rx="9" ry="11.5" transform="rotate(-6 41 28)"/>' +
-    '<ellipse cx="59" cy="28" rx="9" ry="11.5" transform="rotate(6 59 28)"/>' +
-    '<ellipse cx="75" cy="44" rx="9" ry="11" transform="rotate(20 75 44)"/>' +
-    "</svg>";
+  /* Ferro photos (pieces.js, cut by scripts/make-pieces.py). */
+  const PIECES = self.FD_PIECES;
   const CROSS_SVG =
     '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M32 32L68 68M68 32L32 68"/></svg>';
 
@@ -103,17 +96,33 @@
       if (r === n - 1 || reg[i + n] !== reg[i]) cell.classList.add("eb");
       if (c === 0 || reg[i - 1] !== reg[i]) cell.classList.add("el");
       if (c === n - 1 || reg[i + 1] !== reg[i]) cell.classList.add("er");
-      cell.innerHTML =
-        '<span class="cross">' + CROSS_SVG + '</span><span class="piece">' + PIECE_SVG + "</span>";
+      cell.innerHTML = '<span class="cross">' + CROSS_SVG + '</span><span class="piece"></span>';
       el.board.appendChild(cell);
       cells.push(cell);
     }
+  }
+
+  /* Which photo a cell shows: random-looking but fixed per level and cell, so a Ferro keeps
+     its face through undo, re-placing and reload, and nothing extra goes into the save. */
+  function pieceFor(i) {
+    let h = Math.imul(level, 0x9e3779b1) ^ Math.imul(i + 1, 0x85ebca6b);
+    h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+    h ^= h >>> 13;
+    return PIECES[(h >>> 0) % PIECES.length];
   }
 
   function refresh() {
     const bad = G.conflicts(puzzle.size, puzzle.regions, marks);
     for (let i = 0; i < cells.length; i++) {
       const cl = cells[i].classList;
+      if (marks[i] === G.FERRO && !cells[i].lastChild.firstChild) {
+        // photo loads only once the cell first holds a Ferro
+        const img = document.createElement("img");
+        img.src = pieceFor(i);
+        img.alt = "";
+        img.draggable = false;
+        cells[i].lastChild.appendChild(img);
+      }
       cl.toggle("is-cross", marks[i] === G.CROSS);
       cl.toggle("is-ferro", marks[i] === G.FERRO);
       cl.toggle("is-bad", bad.has(i));

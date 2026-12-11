@@ -1,6 +1,7 @@
 /* Service worker - network-first and past the HTTP cache (online always the fresh version),
    cache only as an offline fallback. CACHE is an internal name, not the app version.
    dev.js is not in the list on purpose - see scripts/check-release.js. */
+importScripts("pieces.js"); // self.FD_PIECES - the Ferro photos
 const CACHE = "ferrodoku-v1";
 const ASSETS = [
   "./",
@@ -9,12 +10,14 @@ const ASSETS = [
   "./i18n.js",
   "./game.js",
   "./levels.js",
+  "./pieces.js",
   "./app.js",
   "./package.json",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-512-maskable.png",
+  ...self.FD_PIECES.map((p) => "./" + p),
 ];
 
 self.addEventListener("install", (e) => {
