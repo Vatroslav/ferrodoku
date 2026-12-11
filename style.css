@@ -310,7 +310,7 @@ body {
 
 .demo-cell {
   position: relative;
-  /* background: first board color, set in buildRulesDemo */
+  /* background: a board color, set in buildRulesDemo */
 }
 
 .demo-cell .cross,

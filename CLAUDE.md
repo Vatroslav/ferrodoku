@@ -65,7 +65,7 @@ here, the model repo is `~/github/water-sort`.
   the main menu it closes the app. `history` in `app.js` is the undo stack - the browser
   history is `nav` there.
 - Rules screen with the first "Play" (`fd:rules-seen`) and from the "?" button in the top bar.
-  The touching rule has its own line and a 3x3 picture under it (the icon's Ferro in the middle,
+  The touching rule has its own line and a 3x3 picture under it (the icon's Ferro in the middle on cyan,
   red X on the 8 cells around): on level 2 Vatra missed that faces may not touch diagonally,
   and the easy levels' clear move only shows once that rule is counted (11.12.2026.).
 - Board size per level: ramp 4x4 (levels 1-2), 5x5 (3-5), 6x6 (6-8), 7x7 (9-10), 8x8 (11-15),

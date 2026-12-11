@@ -294,13 +294,14 @@
 
   /* ---------- rules: on first start and from the "?" button ---------- */
 
-  /* 3x3 picture of the touching rule: a Ferro in the middle, the 8 cells around it ruled out */
+  /* 3x3 picture of the touching rule: a Ferro in the middle, the 8 cells around it ruled out.
+     Cyan background: the red X stands out on it (on orange it did not - Vatra, 11.12.2026.). */
   function buildRulesDemo() {
     const demo = document.getElementById("rules-demo");
     for (let i = 0; i < 9; i++) {
       const cell = document.createElement("div");
       cell.className = "demo-cell";
-      cell.style.background = FDLevels.PALETTE[0];
+      cell.style.background = FDLevels.PALETTE[1]; // cyan: red X contrast 4.0 (orange was 2.2)
       if (i === 4) {
         cell.innerHTML = '<span class="piece"><img alt="" draggable="false"></span>';
         cell.querySelector("img").src = self.FD_ICON_PIECE || PIECES[0];
