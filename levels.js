@@ -22,17 +22,22 @@
     "#d2c429", // mustard
   ];
 
-  /* A one-cell region is a Ferro handed out for free. */
+  /* A one-cell region is a Ferro handed out for free (allowed only in easy levels, where it is
+     the way in). */
   const MIN_REGION = 2;
 
   /* Board size per level: a ramp, then a repeating cycle. */
   const RAMP = [6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9];
   const CYCLE = [8, 9, 10, 9, 10, 11, 9, 10];
 
+  /* Levels 1..EASY_LEVELS always have a clear move: a region with only one cell left (see
+     solveBySingles). */
+  const EASY_LEVELS = 10;
+
   function levelConfig(level) {
     const size =
       level <= RAMP.length ? RAMP[level - 1] : CYCLE[(level - RAMP.length - 1) % CYCLE.length];
-    return { size: size };
+    return { size: size, easy: level <= EASY_LEVELS };
   }
 
   function mulberry32(seed) {
@@ -113,6 +118,47 @@
     return aborted ? undefined : found;
   }
 
+  /* Do cells a and b see each other: same row or column, or touching (also diagonally)? */
+  function sees(n, a, b) {
+    const ra = Math.floor(a / n);
+    const ca = a % n;
+    const rb = Math.floor(b / n);
+    const cb = b % n;
+    return ra === rb || ca === cb || (Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1);
+  }
+
+  /* Solves the way a beginner does, with one move only: a region with a single cell left takes
+     the Ferro, and the Ferro rules out its row, column, region and the cells around it.
+     Returns the cells in the order they were placed, or null if at some point no region is down
+     to one cell (stuck) or a region has no cell left (no solution). */
+  function solveBySingles(n, regions) {
+    const open = new Array(n * n).fill(true);
+    const placed = [];
+    const done = new Array(n).fill(false);
+    for (let step = 0; step < n; step++) {
+      const left = new Array(n).fill(0);
+      const last = new Array(n).fill(-1);
+      for (let i = 0; i < n * n; i++) {
+        if (!open[i]) continue;
+        left[regions[i]]++;
+        last[regions[i]] = i;
+      }
+      let cell = -1;
+      for (let g = 0; g < n; g++) {
+        if (done[g]) continue;
+        if (left[g] === 0) return null;
+        if (left[g] === 1 && cell < 0) cell = last[g];
+      }
+      if (cell < 0) return null;
+      done[regions[cell]] = true;
+      placed.push(cell);
+      for (let i = 0; i < n * n; i++) {
+        if (open[i] && (i === cell || regions[i] === regions[cell] || sees(n, i, cell))) open[i] = false;
+      }
+    }
+    return placed;
+  }
+
   /* Random placement of n Ferros: one per row and column, no two touching. */
   function placeFerros(n, rnd) {
     const cols = new Array(n);
@@ -159,6 +205,45 @@
         for (const j of neighbors(n, i)) if (regions[j] !== -1) edge[regions[j]].push(i);
       }
       const growing = range(n).filter((g) => edge[g].length > 0);
+      const g = growing[Math.floor(rnd() * growing.length)];
+      regions[edge[g][Math.floor(rnd() * edge[g].length)]] = g;
+      left--;
+    }
+    return regions;
+  }
+
+  /* Regions for an easy level, built so solveBySingles always finds a move. The regions get a
+     random order; a cell may join region k only if a Ferro of an earlier region already rules it
+     out. The first region therefore stays one cell, and once the Ferros of regions 0..k-1 are
+     placed, region k has only its own Ferro cell left - and so on to the end. The order also
+     proves the solution is unique: every Ferro is forced.
+     Returns null if growing gets stuck (a cell no allowed region can reach). */
+  function growChain(n, solution, rnd) {
+    const rank = new Array(n);
+    shuffle(range(n), rnd).forEach((g, k) => (rank[g] = k));
+    const ferro = range(n).map((r) => r * n + solution[r]);
+    // the earliest rank whose Ferro rules the cell out
+    const firstOut = new Array(n * n).fill(n);
+    for (let i = 0; i < n * n; i++) {
+      for (let g = 0; g < n; g++) {
+        if (ferro[g] !== i && sees(n, i, ferro[g]) && rank[g] < firstOut[i]) firstOut[i] = rank[g];
+      }
+    }
+    const regions = new Array(n * n).fill(-1);
+    for (let g = 0; g < n; g++) regions[ferro[g]] = g;
+    let left = n * n - n;
+    while (left > 0) {
+      const edge = [];
+      for (let g = 0; g < n; g++) edge.push([]);
+      for (let i = 0; i < n * n; i++) {
+        if (regions[i] !== -1) continue;
+        for (const j of neighbors(n, i)) {
+          const g = regions[j];
+          if (g !== -1 && firstOut[i] < rank[g]) edge[g].push(i);
+        }
+      }
+      const growing = range(n).filter((g) => edge[g].length > 0);
+      if (!growing.length) return null;
       const g = growing[Math.floor(rnd() * growing.length)];
       regions[edge[g][Math.floor(rnd() * edge[g].length)]] = g;
       left--;
@@ -257,15 +342,22 @@
   }
 
   /* Builds level `level`: { level, size, regions, solution, unique }.
-     Tries up to 200 placements. If none can be made unique, the last attempt is used as is:
-     it is still solvable (the intended solution is valid) and the win check only looks at the
-     rules, so the UI never blocks. scripts/check-levels.js reports such levels. */
+     Easy levels: up to 200 tries of growChain. Other levels (and an easy level where every try
+     got stuck): up to 200 placements made unique. If none can be made unique, the last attempt
+     is used as is: it is still solvable (the intended solution is valid) and the win check only
+     looks at the rules, so the UI never blocks. scripts/check-levels.js reports such levels. */
   function makeLevel(level) {
-    const n = levelConfig(level).size;
+    const cfg = levelConfig(level);
+    const n = cfg.size;
     const rnd = mulberry32(level * 2654435761 + 12345);
     let solution;
     let regions;
     let unique = false;
+    for (let attempt = 0; cfg.easy && attempt < 200 && !unique; attempt++) {
+      solution = placeFerros(n, rnd);
+      regions = growChain(n, solution, rnd);
+      unique = regions !== null;
+    }
     for (let attempt = 0; attempt < 200 && !unique; attempt++) {
       solution = placeFerros(n, rnd);
       regions = growRegions(n, solution, rnd);
@@ -284,6 +376,7 @@
     levelConfig: levelConfig,
     makeLevel: makeLevel,
     solve: solve,
+    solveBySingles: solveBySingles,
     mulberry32: mulberry32,
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -46,6 +46,9 @@ here, the model repo is `~/github/water-sort`.
   a solved board reloads straight into the "Solved" screen.
 - Rules screen on the first start only (`fd:rules-seen`).
 - Board size per level: ramp 6x6 (levels 1-5), 7x7, 8x8, 9x9 (16-20), then a cycle of 8-11.
+- **Easy start (Vatra, 11.12.2026.):** levels 1-10 (`EASY_LEVELS`) always have at least one clear
+  move - a region ("polje" in Vatra's words) with only one cell left. The first move is a
+  one-cell region; every Ferro placed then leaves another region down to one cell.
 
 ## Generator
 
@@ -56,14 +59,24 @@ here, the model repo is `~/github/water-sort`.
   a random edge cell, which keeps sizes from running away) -> `makeUnique`: while a second solution
   exists, hand one of its Ferro cells (plus the shortest strip to the region edge) to a
   neighbouring region, which kills that solution and keeps the intended one.
-- Rules: every region connected, at least 2 cells (a one-cell region is a free Ferro), exactly one
-  solution. After 200 failed attempts the last one is used as is (still solvable, the win check
-  only looks at the rules), so the UI never blocks; `check-levels.js` reports it.
-- Solver returns an array of solutions (empty = proven unsolvable) or `undefined` (node limit hit).
+- Easy levels use `growChain` instead: regions get a random order and a cell may join region k
+  only if a Ferro of an earlier region already rules it out. So the first region stays one cell
+  and after Ferros 0..k-1 region k has a single cell left. Every Ferro is forced, which also
+  makes the solution unique. Easy levels skip the RNG-consuming path of the others, so levels
+  11+ did not change when the easy start was added (checked against a snapshot of levels 1-200).
+- Rules: every region connected, exactly one solution; outside easy levels at least 2 cells per
+  region (a one-cell region is a free Ferro). After 200 failed attempts the last one is used as
+  is (still solvable, the win check only looks at the rules), so the UI never blocks;
+  `check-levels.js` reports it.
+- `solve` returns an array of solutions (empty = proven unsolvable) or `undefined` (node limit
+  hit). `solveBySingles` solves with the beginner's move only (region down to one cell) and
+  returns the placement order or `null` when stuck - the base for difficulty grading and hints.
 - Measured 11.12.2026. (`node scripts/check-levels.js 1 200`): 0 broken, 0 with more than one
-  solution; time per level avg 0.7 ms (6x6) to 39 ms (11x11), worst 229 ms (11x11).
-- **Open:** a unique solution does not mean it can be solved without guessing. There is no
-  difficulty grading yet; big boards may need lookahead a human will not enjoy.
+  solution; easy levels 10 of 10 solvable by the beginner's move, levels 11-200 none (old levels
+  1-10 also none); time per level avg 0.8 ms (6x6) to 57 ms (11x11), worst 324 ms (11x11).
+- **Open:** from level 11 on a unique solution does not mean it can be solved without guessing,
+  and the beginner's move alone never gets through - the step from level 10 to 11 is steep.
+  Difficulty grading by needed deductions is still to build.
 
 ## Palette
 
