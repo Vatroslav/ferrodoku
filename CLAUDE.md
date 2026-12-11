@@ -23,7 +23,9 @@ here, the model repo is `~/github/water-sort`.
   out of 75 of Vatra's photos: 13 skipped (other people's faces, blurry, too dark, a duplicate),
   6 more dropped by Vatra on a review page. Every Ferro on the board
   shows a random one of them, fixed per level and cell (`pieceFor` hash in `app.js`), so a Ferro
-  keeps its face through undo and reload and nothing goes into the save. The icon is crop #12.
+  keeps its face through undo and reload and nothing goes into the save. The icon (and the face
+  on the main menu and the rules picture, `FD_ICON_PIECE`) is crop #39, Vatra's pick from all 56
+  on a page of icon candidates (11.12.2026.; #12 before). Candidates: `photos/_work/make_icon_pick.py`.
 - Mobile-only portrait PWA; on desktop the game is a centered column, no widescreen layout.
 
 ## Where things live
