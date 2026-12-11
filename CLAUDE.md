@@ -106,6 +106,10 @@ If the old code does not fail, the bug was not found.
 - Screenshots from a hidden Browser pane can catch a CSS animation half-way (the rules overlay
   looked see-through behind the board). Check `getComputedStyle(...).opacity` before calling it a
   bug.
+- The Browser pane cannot register a service worker on `vatroslav.github.io` ("unknown error
+  when fetching the script" - water-sort, which works offline on Vatra's phone, fails the same
+  way; checked 11.12.2026.). On localhost it registers. Offline play is checked on the phone,
+  not in the pane.
 
 ## Run locally
 
