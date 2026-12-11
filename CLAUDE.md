@@ -61,6 +61,10 @@ here, the model repo is `~/github/water-sort`.
 - **Easy start (Vatra, 11.12.2026.):** levels 1-10 (`EASY_LEVELS`) always have at least one clear
   move - a region ("polje" in Vatra's words) with only one cell left. The first move is a
   one-cell region; every Ferro placed then leaves another region down to one cell.
+- **Difficulty ramp (Vatra, 11.12.2026.):** no jump after level 10. Each level has a target tier
+  (the hardest move it needs, see Generator): 1-10 tier 1, 11-15 tier 2, 16-19 tier 3, 21-29
+  tier 4, from 31 on not graded. **Every level ending in 0 (20, 30, 40...) is a breather**,
+  tier 2 at most (Vatra's request). Table in `levelPlan` (`levels.js`).
 
 ## Generator
 
@@ -71,24 +75,39 @@ here, the model repo is `~/github/water-sort`.
   a random edge cell, which keeps sizes from running away) -> `makeUnique`: while a second solution
   exists, hand one of its Ferro cells (plus the shortest strip to the region edge) to a
   neighbouring region, which kills that solution and keeps the intended one.
-- Easy levels use `growChain` instead: regions get a random order and a cell may join region k
-  only if a Ferro of an earlier region already rules it out. So the first region stays one cell
-  and after Ferros 0..k-1 region k has a single cell left. Every Ferro is forced, which also
-  makes the solution unique. Easy levels skip the RNG-consuming path of the others, so levels
-  11+ did not change when the easy start was added (checked against a snapshot of levels 1-200).
-- Rules: every region connected, exactly one solution; outside easy levels at least 2 cells per
-  region (a one-cell region is a free Ferro). After 200 failed attempts the last one is used as
-  is (still solvable, the win check only looks at the rules), so the UI never blocks;
+- Easy levels (1-10) use `growChain` instead: regions get a random order and a cell may join
+  region k only if a Ferro of an earlier region already rules it out. So the first region stays
+  one cell and after Ferros 0..k-1 region k has a single cell left. Every Ferro is forced, which
+  also makes the solution unique. Works on small boards only: from 8x8 up it gets stuck in about
+  9 of 10 tries or more, and a variant with row/column-forced Ferros got stuck in 300 of 300
+  (measured 11.12.2026.).
+- **Grading:** `logicSolve(n, regions, maxTier)` solves the way a person does, always taking the
+  easiest move available. Tiers: 1 region single (a region with one open cell), 2 row/column
+  single, 3 confined (a region's open cells in one row/column rules out the rest of that line,
+  and the other way round), 4 lookahead (a cell whose Ferro would empty some region/row/column
+  is ruled out), 5 groups (k regions inside k rows/columns, and the other way round). `grade`
+  = hardest tier used, 6 = these moves are not enough (deeper trial and error).
+- Graded levels: `makeGraded` regenerates (normal generator, same RNG stream) until the grade
+  fits, up to 300 tries, else the closest. Tier 2 levels and breathers use `makeForced` instead
+  of `makeUnique`: each time `logicSolve` (moves up to tier 2) gets stuck, one unfinished region
+  is cut down to its Ferro plus already ruled-out cells, its other cells going to neighbouring
+  unfinished regions; a solve made of forced moves only also proves the solution unique. On an
+  empty board no tier 1-2 move exists without a one-cell region, so these levels start with one
+  (sometimes 2-3) - the same way in as the easy levels.
+- Ungraded levels take the same RNG path as before, so adding the ramp changed only levels 1-29
+  (minus 18 and 25, whose first try already fit) and every level ending in 0 (checked against a
+  snapshot of levels 1-200: 45 changed).
+- Rules: every region connected, exactly one solution; outside easy and tier 2 levels at least 2
+  cells per region (a one-cell region is a free Ferro). After 200 failed attempts the last one is
+  used as is (still solvable, the win check only looks at the rules), so the UI never blocks;
   `check-levels.js` reports it.
 - `solve` returns an array of solutions (empty = proven unsolvable) or `undefined` (node limit
-  hit). `solveBySingles` solves with the beginner's move only (region down to one cell) and
-  returns the placement order or `null` when stuck - the base for difficulty grading and hints.
-- Measured 11.12.2026. (`node scripts/check-levels.js 1 200`): 0 broken, 0 with more than one
-  solution; easy levels 10 of 10 solvable by the beginner's move, levels 11-200 none (old levels
-  1-10 also none); time per level avg 0.8 ms (6x6) to 57 ms (11x11), worst 324 ms (11x11).
-- **Open:** from level 11 on a unique solution does not mean it can be solved without guessing,
-  and the beginner's move alone never gets through - the step from level 10 to 11 is steep.
-  Difficulty grading by needed deductions is still to build.
+  hit). `solveBySingles` = `logicSolve` with tier 1 only (the beginner's move); returns the
+  placement order or `null` when stuck - the base for hints.
+- Measured 11.12.2026. (`node scripts/check-levels.js 1 400`): 0 broken, 0 with more than one
+  solution, every planned tier hit; `logicSolve` always lands on the intended solution. Tiers of
+  the 153 ungraded levels in 31-200: tier 3: 16, tier 4: 52, tier 5: 69, more than 5: 16. Time per level
+  avg 1 ms (6x6) to 39 ms (11x11), worst 258 ms (11x11).
 
 ## Palette
 

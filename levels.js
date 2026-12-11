@@ -22,8 +22,8 @@
     "#d2c429", // mustard
   ];
 
-  /* A one-cell region is a Ferro handed out for free (allowed only in easy levels, where it is
-     the way in). */
+  /* A one-cell region is a Ferro handed out for free (allowed only in levels built by growChain,
+     where it is the way in). */
   const MIN_REGION = 2;
 
   /* Board size per level: a ramp, then a repeating cycle. */
@@ -34,10 +34,40 @@
      solveBySingles). */
   const EASY_LEVELS = 10;
 
+  /* Difficulty per level, as the tier of the hardest move needed (see logicSolve):
+       1-10    tier 1   region singles only (growChain)
+       11-15   tier 2   a row or column single is needed too
+       16-19   tier 3   confined regions/lines
+       21-29   tier 4   one-step lookahead
+       20, 30, 40, ... a breather: tier 2 at most (Vatra, 11.12.2026.)
+       the rest        any unique puzzle (normal generator, not graded)
+     `forced` = makeForced reshapes the regions until moves up to that tier solve it;
+     `atMost` = tier is a ceiling, not an exact target. */
+  function levelPlan(level) {
+    if (level <= EASY_LEVELS) return { tier: 1 };
+    if (level % 10 === 0) return { tier: 2, forced: 2, atMost: true };
+    if (level <= 15) return { tier: 2, forced: 2 };
+    if (level <= 19) return { tier: 3 };
+    if (level <= 29) return { tier: 4 };
+    return {};
+  }
+
   function levelConfig(level) {
     const size =
       level <= RAMP.length ? RAMP[level - 1] : CYCLE[(level - RAMP.length - 1) % CYCLE.length];
-    return { size: size, easy: level <= EASY_LEVELS };
+    const plan = levelPlan(level);
+    return {
+      size: size,
+      easy: level <= EASY_LEVELS,
+      tier: plan.tier,
+      forced: plan.forced,
+      atMost: !!plan.atMost,
+    };
+  }
+
+  /* Does a puzzle of tier t fit the level's plan? */
+  function fitsPlan(cfg, t) {
+    return cfg.atMost ? t <= cfg.tier : t === cfg.tier;
   }
 
   function mulberry32(seed) {
@@ -127,36 +157,213 @@
     return ra === rb || ca === cb || (Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1);
   }
 
-  /* Solves the way a beginner does, with one move only: a region with a single cell left takes
-     the Ferro, and the Ferro rules out its row, column, region and the cells around it.
-     Returns the cells in the order they were placed, or null if at some point no region is down
-     to one cell (stuck) or a region has no cell left (no solution). */
-  function solveBySingles(n, regions) {
-    const open = new Array(n * n).fill(true);
-    const placed = [];
-    const done = new Array(n).fill(false);
-    for (let step = 0; step < n; step++) {
-      const left = new Array(n).fill(0);
-      const last = new Array(n).fill(-1);
-      for (let i = 0; i < n * n; i++) {
-        if (!open[i]) continue;
-        left[regions[i]]++;
-        last[regions[i]] = i;
-      }
-      let cell = -1;
-      for (let g = 0; g < n; g++) {
-        if (done[g]) continue;
-        if (left[g] === 0) return null;
-        if (left[g] === 1 && cell < 0) cell = last[g];
-      }
-      if (cell < 0) return null;
-      done[regions[cell]] = true;
-      placed.push(cell);
-      for (let i = 0; i < n * n; i++) {
-        if (open[i] && (i === cell || regions[i] === regions[cell] || sees(n, i, cell))) open[i] = false;
-      }
+  /* Moves a human uses, from easiest to hardest. A puzzle's tier is the hardest move it needs
+     when the easiest available move is always taken first. Every placed Ferro rules out its
+     row, column, region and the 8 cells around it; "open" = not ruled out yet.
+       1 REGION_SINGLE  a region has one open cell left -> Ferro there
+       2 LINE_SINGLE    a row or column has one open cell left -> Ferro there
+       3 CONFINED       a region's open cells all lie in one row (column) -> the rest of that row
+                        (column) is ruled out; and the other way round: a row's (column's) open
+                        cells all lie in one region -> the rest of that region is ruled out
+       4 LOOKAHEAD      a Ferro on this cell would leave some region, row or column with no open
+                        cell -> the cell is ruled out
+       5 GROUPS         k regions whose open cells all lie in k rows (columns) -> other regions
+                        are ruled out of those rows (columns); and k rows (columns) inside k
+                        regions -> the rest of those regions is ruled out (CONFINED is k = 1)
+     Anything beyond needs deeper trial and error. */
+  const TIER_NAMES = ["", "region single", "line single", "confined", "lookahead", "groups"];
+  const MAX_TIER = 5;
+
+  /* Solves with moves up to maxTier. Returns { tier, order }: tier = hardest move used (0 if
+     stuck before the end - the puzzle needs more than maxTier), order = cells of the Ferros in
+     the order they were placed. */
+  function logicSolve(n, regions, maxTier) {
+    const N = n * n;
+    const open = new Array(N).fill(true);
+    const units = []; // rows 0..n-1, columns n..2n-1, regions 2n..3n-1
+    for (let u = 0; u < 3 * n; u++) units.push([]);
+    for (let i = 0; i < N; i++) {
+      units[Math.floor(i / n)].push(i);
+      units[n + (i % n)].push(i);
+      units[2 * n + regions[i]].push(i);
     }
-    return placed;
+    const unitsOf = (i) => [Math.floor(i / n), n + (i % n), 2 * n + regions[i]];
+    const done = new Array(3 * n).fill(false);
+    const order = [];
+    let tier = 0;
+
+    const openIn = (u) => units[u].filter((i) => open[i]);
+    function ruledOutBy(cell) {
+      const out = [];
+      for (let i = 0; i < N; i++) {
+        if (open[i] && (i === cell || regions[i] === regions[cell] || sees(n, i, cell))) out.push(i);
+      }
+      return out;
+    }
+    function place(cell) {
+      for (const i of ruledOutBy(cell)) open[i] = false;
+      for (const u of unitsOf(cell)) done[u] = true;
+      order.push(cell);
+    }
+    function close(cells) {
+      let changed = false;
+      for (const i of cells) {
+        if (open[i]) {
+          open[i] = false;
+          changed = true;
+        }
+      }
+      return changed;
+    }
+    function single(from, to) {
+      for (let u = from; u < to; u++) {
+        if (done[u]) continue;
+        const cells = openIn(u);
+        if (cells.length === 1) {
+          place(cells[0]);
+          return true;
+        }
+      }
+      return false;
+    }
+    // k units of kind A (first index a0) whose open cells cover exactly k units of kind B
+    // (index of a cell in kind B: keyB) -> rule out the rest of those B units
+    function groups(a0, keyB, b0, maxK) {
+      const live = [];
+      for (let u = a0; u < a0 + n; u++) if (!done[u]) live.push(u);
+      const cover = live.map((u) => new Set(openIn(u).map(keyB)));
+      const pick = [];
+      function rec(start, union) {
+        if (pick.length && union.size === pick.length) {
+          const inside = new Set(pick.flatMap((u) => units[u]));
+          const rest = [];
+          for (const b of union) for (const i of units[b0 + b]) if (!inside.has(i)) rest.push(i);
+          if (close(rest)) return true;
+        }
+        if (pick.length === maxK) return false;
+        for (let k = start; k < live.length; k++) {
+          const next = new Set(union);
+          for (const b of cover[k]) next.add(b);
+          if (next.size > maxK) continue;
+          pick.push(live[k]);
+          const hit = rec(k + 1, next);
+          pick.pop();
+          if (hit) return true;
+        }
+        return false;
+      }
+      return rec(0, new Set());
+    }
+    const row = (i) => Math.floor(i / n);
+    const col = (i) => i % n;
+    const reg = (i) => regions[i];
+    function confinedOrGroups(maxK) {
+      return (
+        groups(2 * n, row, 0, maxK) || // regions inside rows
+        groups(2 * n, col, n, maxK) || // regions inside columns
+        groups(0, reg, 2 * n, maxK) || // rows inside regions
+        groups(n, reg, 2 * n, maxK) // columns inside regions
+      );
+    }
+    function lookahead() {
+      for (let c = 0; c < N; c++) {
+        if (!open[c]) continue;
+        const gone = new Set(ruledOutBy(c));
+        const own = new Set(unitsOf(c));
+        for (let u = 0; u < 3 * n; u++) {
+          if (done[u] || own.has(u)) continue;
+          if (!units[u].some((i) => open[i] && !gone.has(i))) {
+            open[c] = false;
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+    const moves = [
+      null,
+      () => single(2 * n, 3 * n),
+      () => single(0, 2 * n),
+      () => confinedOrGroups(1),
+      lookahead,
+      () => confinedOrGroups(n - 1),
+    ];
+
+    const stop = (t) => ({ tier: t, order: order, open: open, done: done });
+    while (order.length < n) {
+      for (let u = 0; u < 3 * n; u++) if (!done[u] && !units[u].some((i) => open[i])) return stop(0);
+      let used = 0;
+      for (let t = 1; t <= maxTier && !used; t++) if (moves[t]()) used = t;
+      if (!used) return stop(0);
+      if (used > tier) tier = used;
+    }
+    return stop(tier);
+  }
+
+  /* Reshapes regions until logicSolve with moves up to maxTier gets all the way through. Each
+     time it gets stuck, one unfinished region is cut down to its intended Ferro plus cells
+     already ruled out: its other open cells go to neighbouring unfinished regions. That region
+     is then a region single, so every pass gets at least one Ferro further (each pass solves
+     from scratch, so a moved cell that spoils an earlier deduction is caught too). Nothing
+     moves into a finished region. The intended solution stays valid
+     (no Ferro cell moves), and a solve made of forced moves only proves it is unique.
+     Region ids here are still the rows of their intended Ferro. Returns true on success. */
+  function makeForced(n, solution, regions, rnd, maxTier) {
+    for (let guard = 0; guard < n * 3; guard++) {
+      const s = logicSolve(n, regions, maxTier);
+      if (s.tier) return true;
+      const live = shuffle(
+        range(n).filter((g) => !s.done[2 * n + g]),
+        rnd
+      );
+      const extra = (g) => regions.map((x, i) => i).filter((i) => regions[i] === g && s.open[i] && i !== g * n + solution[g]);
+      live.sort((a, b) => extra(a).length - extra(b).length);
+      let cut = false;
+      for (const g of live) {
+        const cells = extra(g);
+        const moved = [];
+        let ok = true;
+        // hand cells over from the outside in: a cell with a neighbour in another live region
+        let pending = cells.slice();
+        while (pending.length && ok) {
+          const next = [];
+          let progress = false;
+          for (const i of shuffle(pending, rnd)) {
+            const targets = neighbors(n, i)
+              .map((j) => regions[j])
+              .filter((h) => h !== g && !s.done[2 * n + h]);
+            if (!targets.length) {
+              next.push(i);
+              continue;
+            }
+            moved.push([i, g]);
+            regions[i] = targets[Math.floor(rnd() * targets.length)];
+            progress = true;
+          }
+          pending = next;
+          if (!progress) ok = false;
+        }
+        if (ok && isConnected(n, regions, g)) {
+          cut = true;
+          break;
+        }
+        for (let k = moved.length - 1; k >= 0; k--) regions[moved[k][0]] = moved[k][1];
+      }
+      if (!cut) return false;
+    }
+    return false;
+  }
+
+  /* Tier of a puzzle (1..MAX_TIER), or MAX_TIER + 1 if the listed moves are not enough. */
+  function grade(n, regions) {
+    return logicSolve(n, regions, MAX_TIER).tier || MAX_TIER + 1;
+  }
+
+  /* The beginner's solve: region singles only. Returns the placement order, or null if it gets
+     stuck (or a region runs out of cells). */
+  function solveBySingles(n, regions) {
+    const r = logicSolve(n, regions, 1);
+    return r.tier ? r.order : null;
   }
 
   /* Random placement of n Ferros: one per row and column, no two touching. */
@@ -217,7 +424,9 @@
      out. The first region therefore stays one cell, and once the Ferros of regions 0..k-1 are
      placed, region k has only its own Ferro cell left - and so on to the end. The order also
      proves the solution is unique: every Ferro is forced.
-     Returns null if growing gets stuck (a cell no allowed region can reach). */
+     Returns null if growing gets stuck (a cell no allowed region can reach). Works on small
+     boards; from 8x8 up it gets stuck in roughly 9 of 10 tries or more (measured 11.12.2026.),
+     which is why bigger boards use makeForced instead. */
   function growChain(n, solution, rnd) {
     const rank = new Array(n);
     shuffle(range(n), rnd).forEach((g, k) => (rank[g] = k));
@@ -341,11 +550,35 @@
     return false;
   }
 
+  /* Normal generator, graded until the puzzle fits the level's tier: up to 300 unique puzzles;
+     if none fits, the closest one (lower tier wins a tie). Regions are made unique by
+     makeForced on `forced` levels, by makeUnique on the others. Returns null if not even one
+     could be made unique. */
+  function makeGraded(n, cfg, rnd) {
+    let best = null;
+    for (let attempt = 0; attempt < 300; attempt++) {
+      const solution = placeFerros(n, rnd);
+      const regions = growRegions(n, solution, rnd);
+      if (range(n).some((g) => regionSize(regions, g) < MIN_REGION)) continue;
+      const ok = cfg.forced
+        ? makeForced(n, solution, regions, rnd, cfg.forced)
+        : makeUnique(n, solution, regions, rnd, n * n * 2);
+      if (!ok) continue;
+      const t = grade(n, regions);
+      if (fitsPlan(cfg, t)) return { solution: solution, regions: regions };
+      const miss = Math.abs(t - cfg.tier) * 2 + (t > cfg.tier ? 1 : 0);
+      if (!best || miss < best.miss) best = { solution: solution, regions: regions, miss: miss };
+    }
+    return best;
+  }
+
   /* Builds level `level`: { level, size, regions, solution, unique }.
-     Easy levels: up to 200 tries of growChain. Other levels (and an easy level where every try
-     got stuck): up to 200 placements made unique. If none can be made unique, the last attempt
-     is used as is: it is still solvable (the intended solution is valid) and the win check only
-     looks at the rules, so the UI never blocks. scripts/check-levels.js reports such levels. */
+     - easy levels: up to 200 tries of growChain (tier 1 by construction),
+     - other levels with a planned tier: makeGraded,
+     - the rest, and any level where the above found nothing: up to 200 placements made unique.
+       If none can be made unique, the last attempt is used as is: it is still solvable (the
+       intended solution is valid) and the win check only looks at the rules, so the UI never
+       blocks. scripts/check-levels.js reports such levels and levels off their plan. */
   function makeLevel(level) {
     const cfg = levelConfig(level);
     const n = cfg.size;
@@ -357,6 +590,14 @@
       solution = placeFerros(n, rnd);
       regions = growChain(n, solution, rnd);
       unique = regions !== null;
+    }
+    if (!cfg.easy && cfg.tier) {
+      const found = makeGraded(n, cfg, rnd);
+      if (found) {
+        solution = found.solution;
+        regions = found.regions;
+        unique = true;
+      }
     }
     for (let attempt = 0; attempt < 200 && !unique; attempt++) {
       solution = placeFerros(n, rnd);
@@ -374,9 +615,14 @@
   global.FDLevels = {
     PALETTE: PALETTE,
     levelConfig: levelConfig,
+    fitsPlan: fitsPlan,
     makeLevel: makeLevel,
     solve: solve,
     solveBySingles: solveBySingles,
+    logicSolve: logicSolve,
+    grade: grade,
+    TIER_NAMES: TIER_NAMES,
+    MAX_TIER: MAX_TIER,
     mulberry32: mulberry32,
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
