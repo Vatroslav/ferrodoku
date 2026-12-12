@@ -15,8 +15,8 @@ A crown grid logic puzzle where every piece is Ferro's face.
 
 ## Controls
 
-- Tap a cell once for X (your note), twice for Ferro, three times to clear it.
-- Drag across cells to mark them all with X; drag from an X to erase X marks.
+- Tap a cell once for a paw (your note), twice for Ferro, three times to clear it.
+- Drag across cells to put a paw on each; drag from a paw to erase paws.
 - **Undo** steps back (also after **Clear**).
 
 ## Run locally

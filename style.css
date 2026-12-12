@@ -151,13 +151,11 @@ body {
   pointer-events: none;
 }
 
+/* the note mark is a paw print (app.js PAW_SVG), a filled shape */
 .cross svg {
-  width: 44%;
-  height: 44%;
-  fill: none;
-  stroke: var(--mark);
-  stroke-width: 10;
-  stroke-linecap: round;
+  width: 50%;
+  height: 50%;
+  fill: var(--mark);
   opacity: 0.75;
 }
 
@@ -295,7 +293,7 @@ body {
   margin-top: 6px;
 }
 
-/* rules screen: the touching rule as a picture - same cell look as the board, X in red */
+/* rules screen: the touching rule as a picture - same cell look as the board, paws in red */
 #rules-demo {
   display: grid;
   grid-template-columns: repeat(3, 40px);
@@ -319,7 +317,7 @@ body {
 }
 
 .demo-cell .cross svg {
-  stroke: var(--bad);
+  fill: var(--bad);
   opacity: 1;
 }
 

@@ -9,8 +9,16 @@
 
   /* Ferro photos (pieces.js, cut by scripts/make-pieces.py). */
   const PIECES = self.FD_PIECES;
-  const CROSS_SVG =
-    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M32 32L68 68M68 32L32 68"/></svg>';
+  /* The player's note mark: a paw print (Vatra, 12.12.2026.; an X before). Code still calls the
+     mark "cross" (G.CROSS, .cross, is-cross). Four toes and a pad, drawn from plain shapes. */
+  const PAW_SVG =
+    '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+    '<ellipse cx="22" cy="44" rx="8.5" ry="11" transform="rotate(-25 22 44)"/>' +
+    '<ellipse cx="39" cy="27" rx="9" ry="12" transform="rotate(-8 39 27)"/>' +
+    '<ellipse cx="61" cy="27" rx="9" ry="12" transform="rotate(8 61 27)"/>' +
+    '<ellipse cx="78" cy="44" rx="8.5" ry="11" transform="rotate(25 78 44)"/>' +
+    '<path d="M50 49C62 49 75 61 75 72C75 81 67 84 59 81C54 79 46 79 41 81C33 84 25 81 25 72C25 61 38 49 50 49Z"/>' +
+    "</svg>";
 
   const el = {
     app: document.getElementById("app"),
@@ -109,7 +117,7 @@
       if (r === n - 1 || reg[i + n] !== reg[i]) cell.classList.add("eb");
       if (c === 0 || reg[i - 1] !== reg[i]) cell.classList.add("el");
       if (c === n - 1 || reg[i + 1] !== reg[i]) cell.classList.add("er");
-      cell.innerHTML = '<span class="cross">' + CROSS_SVG + '</span><span class="piece"></span>';
+      cell.innerHTML = '<span class="cross">' + PAW_SVG + '</span><span class="piece"></span>';
       el.board.appendChild(cell);
       cells.push(cell);
     }
@@ -295,18 +303,18 @@
   /* ---------- rules: on first start and from the "?" button ---------- */
 
   /* 3x3 picture of the touching rule: a Ferro in the middle, the 8 cells around it ruled out.
-     Cyan background: the red X stands out on it (on orange it did not - Vatra, 11.12.2026.). */
+     Cyan background: the red mark stands out on it (on orange it did not - Vatra, 11.12.2026.). */
   function buildRulesDemo() {
     const demo = document.getElementById("rules-demo");
     for (let i = 0; i < 9; i++) {
       const cell = document.createElement("div");
       cell.className = "demo-cell";
-      cell.style.background = FDLevels.PALETTE[1]; // cyan: red X contrast 4.0 (orange was 2.2)
+      cell.style.background = FDLevels.PALETTE[1]; // cyan: red mark contrast 4.0 (orange was 2.2)
       if (i === 4) {
         cell.innerHTML = '<span class="piece"><img alt="" draggable="false"></span>';
         cell.querySelector("img").src = self.FD_ICON_PIECE || PIECES[0];
       } else {
-        cell.innerHTML = '<span class="cross">' + CROSS_SVG + "</span>";
+        cell.innerHTML = '<span class="cross">' + PAW_SVG + "</span>";
       }
       demo.appendChild(cell);
     }

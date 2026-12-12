@@ -17,7 +17,7 @@
       play: "Igraj",
       levels: "Razine",
       back: "Natrag",
-      controls: "Dodir stavlja X, drugi dodir lice, treći briše. Povlačenjem prsta stavljaš X na više polja.",
+      controls: "Dodir stavlja šapicu, drugi dodir lice, treći briše. Povlačenjem prsta stavljaš šapice na više polja.",
       ok: "Idemo",
     },
     en: {
@@ -34,7 +34,7 @@
       play: "Play",
       levels: "Levels",
       back: "Back",
-      controls: "Tap once for X, twice for a face, three times to clear. Drag to mark several cells with X.",
+      controls: "Tap once for a paw, twice for a face, three times to clear. Drag to put paws on several cells.",
       ok: "Let's go",
     },
   };

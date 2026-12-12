@@ -49,6 +49,9 @@ here, the model repo is `~/github/water-sort`.
 
 ## Mechanics (decided 11.12.2026.)
 
+- **The note mark is a paw print** (Vatra, 12.12.2026.; an X before): `PAW_SVG` in `app.js`,
+  four toes and a pad drawn from plain shapes, filled with `--mark`. The UI text says "šapica" /
+  "paw"; code and these notes still call the mark X / cross (`G.CROSS`, `.cross`, `is-cross`).
 - Tap cycles empty -> X -> Ferro -> empty. Dragging from an empty cell paints X, from an X erases
   X; Ferros are never touched by a drag. One drag = one undo step. The line between two move
   events is filled in (`cellsBetween`), or a fast swipe skips cells.
@@ -68,7 +71,7 @@ here, the model repo is `~/github/water-sort`.
   history is `nav` there.
 - Rules screen with the first "Play" (`fd:rules-seen`) and from the "?" button in the top bar.
   The touching rule has its own line and a 3x3 picture under it (the icon's Ferro in the middle on cyan,
-  red X on the 8 cells around): on level 2 Vatra missed that faces may not touch diagonally,
+  red paws on the 8 cells around): on level 2 Vatra missed that faces may not touch diagonally,
   and the easy levels' clear move only shows once that rule is counted (11.12.2026.).
 - Board size per level: ramp 4x4 (levels 1-2), 5x5 (3-5), 6x6 (6-8), 7x7 (9-10), 8x8 (11-15),
   9x9 (16-20), then a cycle of 8-11. The board never grows by more than one size from one level
@@ -134,7 +137,7 @@ here, the model repo is `~/github/water-sort`.
 ## Palette
 
 `scripts/palette-optimize.py` maximizes the smallest OKLab distance between 11 light colors (light
-enough for a dark X and the piece on top), then orders them so every prefix stays spread out (a
+enough for a dark note mark and the piece on top), then orders them so every prefix stays spread out (a
 board of size n uses the first n). Result: 0.144 for all 11, 0.145 for the first 6. Rerun and
 paste the output into `levels.js` when the palette changes.
 
