@@ -27,7 +27,6 @@
     stage: document.getElementById("stage"),
     board: document.getElementById("board"),
     levelTitle: document.getElementById("level-title"),
-    version: document.getElementById("version"),
     undo: document.getElementById("undo-btn"),
     clear: document.getElementById("clear-btn"),
     win: document.getElementById("win"),
@@ -207,6 +206,8 @@
     }
     refresh();
     el.board.classList.add("solved");
+    // a random Ferro on the win panel, a new one every time (Vatra, 12.12.2026.)
+    document.getElementById("win-face").src = PIECES[Math.floor(Math.random() * PIECES.length)];
     setTimeout(() => el.win.classList.remove("hidden"), instant ? 0 : 450);
   }
 
@@ -428,8 +429,9 @@
   /* ---------- start ---------- */
 
   document.documentElement.lang = FDText.lang;
-  el.undo.textContent = T("undo");
-  el.clear.textContent = T("clear");
+  // the buttons hold an icon and a <span> for the text
+  el.undo.querySelector("span").textContent = T("undo");
+  el.clear.querySelector("span").textContent = T("clear");
   el.next.textContent = T("next");
   document.getElementById("win-title").textContent = T("solved");
   document.getElementById("rules-title").textContent = T("rulesTitle");
@@ -451,7 +453,6 @@
   fetch("package.json", { cache: "no-cache" })
     .then((r) => r.json())
     .then((p) => {
-      el.version.textContent = "v" + p.version;
       document.getElementById("menu-version").textContent = "v" + p.version;
     })
     .catch(() => {});

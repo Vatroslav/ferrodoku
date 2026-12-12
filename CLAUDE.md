@@ -28,6 +28,22 @@ here, the model repo is `~/github/water-sort`.
   on a page of icon candidates (11.12.2026.; #12 before). Candidates: `photos/_work/make_icon_pick.py`.
 - Mobile-only portrait PWA; on desktop the game is a centered column, no widescreen layout.
 
+## Look (Vatra's pick, 12.12.2026.)
+
+- **Green:** deep green ground (`--bg`), regions with rounded outer corners on dark gutters
+  (`--edge-color`, corners from the edge classes et/eb/el/er), chunky pill buttons with a darker
+  edge under them that they sink onto when pressed, yellow accent (`--accent`). Chosen from
+  three directions (warm dark, light, green) next to the old navy look on a local comparison page,
+  `photos/_work/smjerovi.html` (`?razina=N` shows another board size). The region palette in
+  `levels.js` did not change.
+- Ferro's face has a white rim. Rim and inset are computed from `--cell`, so face and rim (also
+  the red ring) stay inside the cell on every board size; measured on 8x8 and 11x11. A fixed rim in
+  px stuck out of small cells (Vatra, 12.12.2026.).
+- Undo and Clear carry an icon (`<svg>` + `<span>` for the text in `index.html`). The version
+  shows only at the bottom of the main menu, no longer in the top bar.
+- The win panel shows a random Ferro on its top edge, a new one every win (Vatra, 12.12.2026.).
+- The PWA icons (`make-icons.py`) still use the old amber rim and were not redrawn.
+
 ## Where things live
 
 | File | Content |
