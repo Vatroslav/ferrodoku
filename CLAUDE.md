@@ -42,8 +42,14 @@ here, the model repo is `~/github/water-sort`.
 - Undo and Clear carry an icon (`<svg>` + `<span>` for the text in `index.html`). The version
   shows only at the bottom of the main menu, no longer in the top bar.
 - The win panel shows a random Ferro on its top edge, a new one every win (Vatra, 12.12.2026.).
-- Not redrawn yet: the home screen icons (`make-icons.py`, `BG`) still sit on the old navy, with a
-  navy rim around the face; the favicon keeps its amber rim (`ACCENT`, the old accent).
+- **Home screen icon (Vatra, 12.12.2026.):** the icon is the board itself - four regions to the
+  edge, dark gutters, Ferro's face with a white rim in the middle (face 0.56 of the side), no
+  background around the board. Picked from candidates on `photos/_work/ikona.html`
+  (`make_icon_style.py`): photo only, face on green, face on yellow, board on green, and the board
+  alone with three face sizes. The favicon kept its amber rim (`ACCENT`, the old accent).
+- **Icon URLs carry `?v=N`** (manifest and the apple-touch-icon in `index.html`): since Chrome 144
+  an installed app takes a new icon only when the icon URL changes (or the change is under 10 %
+  of pixels). Redrawn icons = bump N. Now `v=2`.
 
 ## Where things live
 
@@ -62,7 +68,7 @@ here, the model repo is `~/github/water-sort`.
 | `scripts/check-release.js` | no dev tool may reach the published site |
 | `scripts/palette-optimize.py` | one-off palette optimizer, result pasted into `levels.js` |
 | `scripts/make-pieces.py` | cuts the pieces from `photos/` by `photos/crops.json` (PC only, photos are local) |
-| `scripts/make-icons.py` | PWA icons: Ferro's face over a 2x2 piece of board; favicon (`favicon.ico` in the root, `icons/favicon-32.png`): the round face alone with an amber rim |
+| `scripts/make-icons.py` | PWA icons: the board itself (2x2 regions) with Ferro's face in the middle; favicon (`favicon.ico` in the root, `icons/favicon-32.png`): the round face alone with an amber rim |
 
 ## Mechanics (decided 11.12.2026.)
 

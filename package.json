@@ -1,6 +1,6 @@
 {
   "name": "ferrodoku",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "description": "Crown grid logic puzzle with Ferro's face - PWA, no ads, works offline"
 }
