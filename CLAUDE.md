@@ -42,7 +42,8 @@ here, the model repo is `~/github/water-sort`.
 - Undo and Clear carry an icon (`<svg>` + `<span>` for the text in `index.html`). The version
   shows only at the bottom of the main menu, no longer in the top bar.
 - The win panel shows a random Ferro on its top edge, a new one every win (Vatra, 12.12.2026.).
-- The PWA icons (`make-icons.py`) still use the old amber rim and were not redrawn.
+- Not redrawn yet: the home screen icons (`make-icons.py`, `BG`) still sit on the old navy, with a
+  navy rim around the face; the favicon keeps its amber rim (`ACCENT`, the old accent).
 
 ## Where things live
 
